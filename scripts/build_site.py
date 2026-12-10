@@ -149,7 +149,21 @@ def build(root=ROOT, output=None, now=None, public_ids=None):
             if not zipfile.is_zipfile(io.BytesIO(blob)):
                 raise ValueError("Invalid ZIP: " + v["id"])
             (output / "resources" / (v["id"] + ".zip")).write_bytes(blob)
+            # Cover assets are copied only after the resource passes release checks.
+            cover_dir = output / "covers"
+            cover_dir.mkdir(exist_ok=True)
+            cover = root / "cover_source" / (v["id"] + ".svg")
+            target = cover_dir / (v["id"] + ".svg")
+            if cover.is_file():
+                shutil.copyfile(cover, target)
+            else:
+                from html import escape
+                import textwrap
+                lines = textwrap.wrap(v["title"], width=23, break_long_words=False)[:4]
+                labels = "".join('<text x="55" y="%s" font-size="42" font-weight="bold" fill="white">%s</text>' % (130 + i * 49, escape(line)) for i, line in enumerate(lines))
+                target.write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" font-family="Arial,sans-serif"><rect width="800" height="400" fill="#102a43"/><circle cx="730" cy="60" r="230" fill="#24587c"/><text x="55" y="65" fill="#f4c64e" font-size="22" font-weight="bold">DIGITAL PATHSHALA</text>' + labels + '<rect x="600" y="120" width="130" height="130" rx="24" fill="#f4c64e"/><path d="M640 150 L700 185 L640 220 Z" fill="#102a43"/><text x="55" y="365" fill="#f4c64e" font-size="20">FREE LEARNING RESOURCE PACK</text></svg>', encoding="utf-8")
             published.append({
+                "cover_url": "covers/" + v["id"] + ".svg",
                 "id": v["id"], "title": v["title"], "type": v["type"],
                 "description": v.get("description", ""),
                 "release_at_ist": v["release_at_ist"], "status": "live",
