@@ -162,8 +162,10 @@ def build(root=ROOT, output=None, now=None, public_ids=None):
                 lines = textwrap.wrap(v["title"], width=19, break_long_words=True)[:4]
                 labels = "".join('<text x="55" y="%s" font-size="38" font-weight="bold" fill="white">%s</text>' % (145 + i * 45, escape(line)) for i, line in enumerate(lines))
                 target.write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" font-family="Arial,sans-serif"><rect width="800" height="400" fill="#102a43"/><circle cx="730" cy="60" r="230" fill="#24587c"/><text x="55" y="105" fill="#f4c64e" font-size="22" font-weight="bold">DIGITAL PATHSHALA</text>' + labels + '<rect x="600" y="145" width="130" height="130" rx="24" fill="#f4c64e"/><path d="M640 175 L700 210 L640 245 Z" fill="#102a43"/><text x="55" y="365" fill="#f4c64e" font-size="20">FREE LEARNING RESOURCE PACK</text></svg>', encoding="utf-8")
+            versioned_cover = cover_dir / (v["id"] + "-" + hashlib.sha256(target.read_bytes()).hexdigest()[:12] + ".svg")
+            shutil.copyfile(target, versioned_cover)
             published.append({
-                "cover_url": "covers/" + v["id"] + ".svg",
+                "cover_url": "covers/" + v["id"] + "-" + hashlib.sha256(target.read_bytes()).hexdigest()[:12] + ".svg",
                 "id": v["id"], "title": v["title"], "type": v["type"],
                 "description": v.get("description", ""),
                 "release_at_ist": v["release_at_ist"], "status": "live",
