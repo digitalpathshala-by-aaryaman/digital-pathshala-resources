@@ -228,9 +228,9 @@ def verify_published_video_download():
 def main():
     failures = []
     checks = [
-        ("Apps Script health: version 3.0 and configured", lambda: (
-            lambda v: expect(v.get("status") == "ok" and v.get("version") == "3.0"
-                             and v.get("configured") is True, "Apps Script v3.0 live with manifest configured")
+        ("Apps Script health: version 3.0 or 3.1 and configured", lambda: (
+            lambda v: expect(v.get("status") == "ok" and v.get("version") in ("3.0", "3.1")
+                             and v.get("configured") is True, "Apps Script supported version live with manifest configured")
         )(endpoint(action="health"))),
         ("First e-book permanent link and PDF state", verify_first_ebook),
         ("Second e-book permanent link and PDF state", verify_second_ebook),
