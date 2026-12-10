@@ -183,7 +183,9 @@ def build(root=ROOT, output=None, now=None, public_ids=None):
     spec = importlib.util.spec_from_file_location("independent_builder", Path(__file__).with_name("build_independent.py"))
     independent_builder = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(independent_builder)
-    independent_builder.publish(root, output, now, base)
+    independent_items = independent_builder.publish(root, output, now, base)
+    import build_seo
+    build_seo.publish(output, base, published, independent_items)
     (output / ".nojekyll").touch()
     print("Published resource count:", len(published), "out of", len(plan), "prepared video IDs.")
     return published
